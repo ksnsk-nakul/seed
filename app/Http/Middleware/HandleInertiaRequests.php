@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Installer\InstallationState;
+use App\Support\Settings\Branding;
+use App\Support\Settings\SettingsRepository;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,9 +38,18 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $settings = app(SettingsRepository::class);
+        $branding = app(Branding::class);
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'app' => [
+                'name' => config('app.name'),
+                'logo' => $branding->url($settings->get('app.logo_path')),
+                'favicon' => $branding->url($settings->get('app.favicon_path')),
+                'installed' => InstallationState::isInstalled(),
+            ],
             'auth' => [
                 'user' => $request->user(),
             ],

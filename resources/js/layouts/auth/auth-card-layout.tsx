@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import {
@@ -9,6 +9,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { home } from '@/routes';
+import type { AppInfo } from '@/types';
 
 export default function AuthCardLayout({
     children,
@@ -19,6 +20,8 @@ export default function AuthCardLayout({
     title?: string;
     description?: string;
 }>) {
+    const { app } = usePage<{ app?: AppInfo }>().props;
+
     return (
         <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
             <div className="flex w-full max-w-md flex-col gap-6">
@@ -27,7 +30,15 @@ export default function AuthCardLayout({
                     className="flex items-center gap-2 self-center font-medium"
                 >
                     <div className="flex h-9 w-9 items-center justify-center">
-                        <AppLogoIcon className="size-9 fill-current text-black dark:text-white" />
+                        {app?.logo ? (
+                            <img
+                                src={app.logo}
+                                alt={app.name}
+                                className="size-9 object-contain"
+                            />
+                        ) : (
+                            <AppLogoIcon className="size-9 fill-current text-black dark:text-white" />
+                        )}
                     </div>
                 </Link>
 

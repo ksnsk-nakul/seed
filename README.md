@@ -2,7 +2,7 @@
 
 A Laravel 13 application with an Inertia + React front end, Fortify authentication
 (including two-factor authentication and passkeys), domain events for the user
-lifecycle, and a production-ready Docker and CI/CD setup.
+lifecycle, a first-run installer, and a production-ready Docker and CI/CD setup.
 
 ## Requirements
 
@@ -19,10 +19,16 @@ composer dev
 ```
 
 `composer setup` installs PHP and JavaScript dependencies, creates `.env` and the
-SQLite database, runs migrations, and builds the front end. `composer dev` starts
-the HTTP server, queue listener, and Vite dev server together.
+SQLite database, generates an application key, and builds the front end.
+`composer dev` starts the HTTP server, queue listener, and Vite dev server
+together.
 
-The site is served by Herd at <https://seed.test>.
+The site is served by Herd at <https://seed.test>. On the first visit, open
+<https://seed.test/install> and complete the installer. It verifies the server,
+tests the database connection, creates the administrator account, stores the
+branding, and writes the cache, queue, session, and mail drivers to `.env`. See
+[docs/installer.md](docs/installer.md) for the full flow, the installation lock,
+and the reinstall procedure.
 
 ### Manual setup
 
@@ -31,10 +37,12 @@ composer install
 cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
-php artisan migrate
 npm install
 npm run build
 ```
+
+Then open `/install`. The installer runs migrations itself, so a separate
+`php artisan migrate` is not required for a first install.
 
 ## Quick start (Docker)
 
@@ -45,7 +53,9 @@ php artisan key:generate
 docker compose up --build -d
 ```
 
-The application is available at <http://localhost:8080>. See
+The application is available at <http://localhost:8080>. On the first visit,
+complete `/install` to create the administrator and store branding. See
+[docs/installer.md](docs/installer.md) for the installer flow and
 [docs/deployment.md](docs/deployment.md) for environment variables, queue and
 scheduler services, and the production checklist.
 
@@ -129,6 +139,7 @@ tests/Feature/        End-to-end feature tests
 ## Documentation
 
 - [Architecture and separation of concerns](docs/architecture.md)
+- [Installer and first-run setup](docs/installer.md)
 - [Event catalogue](docs/events.md)
 - [Deployment](docs/deployment.md)
 - [Contributing](CONTRIBUTING.md)

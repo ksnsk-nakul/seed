@@ -1,14 +1,17 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
+import { Server, Settings2 } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn, toUrl } from '@/lib/utils';
+import { edit as editApplication } from '@/routes/application';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
-import type { NavItem } from '@/types';
+import { edit as editSystem } from '@/routes/system';
+import type { Auth, NavItem } from '@/types';
 
 const sidebarNavItems: NavItem[] = [
     {
@@ -28,8 +31,26 @@ const sidebarNavItems: NavItem[] = [
     },
 ];
 
+const adminNavItems: NavItem[] = [
+    {
+        title: 'Application',
+        href: editApplication(),
+        icon: Settings2,
+    },
+    {
+        title: 'System',
+        href: editSystem(),
+        icon: Server,
+    },
+];
+
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    const { auth } = usePage<{ auth: Auth }>().props;
+
+    const items = auth.user?.is_admin
+        ? [...sidebarNavItems, ...adminNavItems]
+        : sidebarNavItems;
 
     return (
         <div className="px-4 py-6">
@@ -44,7 +65,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         className="flex flex-col space-y-1 space-x-0"
                         aria-label="Settings"
                     >
-                        {sidebarNavItems.map((item, index) => (
+                        {items.map((item, index) => (
                             <Button
                                 key={`${toUrl(item.href)}-${index}`}
                                 size="sm"
@@ -68,7 +89,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                 <Separator className="my-6 lg:hidden" />
 
                 <div className="flex-1 md:max-w-2xl">
-                    <section className="max-w-xl space-y-12">
+                    <section className="max-w-2xl space-y-12">
                         {children}
                     </section>
                 </div>

@@ -1,14 +1,14 @@
 import { Link, usePage } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { home } from '@/routes';
-import type { AuthLayoutProps } from '@/types';
+import type { AppInfo, AuthLayoutProps } from '@/types';
 
 export default function AuthSplitLayout({
     children,
     title,
     description,
 }: AuthLayoutProps) {
-    const { name } = usePage().props;
+    const { name, app } = usePage<{ name: string; app?: AppInfo }>().props;
 
     return (
         <div className="relative grid h-dvh flex-col items-center justify-center px-8 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0">
@@ -18,8 +18,16 @@ export default function AuthSplitLayout({
                     href={home()}
                     className="relative z-20 flex items-center text-lg font-medium"
                 >
-                    <AppLogoIcon className="mr-2 size-8 fill-current text-white" />
-                    {name}
+                    {app?.logo ? (
+                        <img
+                            src={app.logo}
+                            alt={app.name}
+                            className="mr-2 size-8 object-contain"
+                        />
+                    ) : (
+                        <AppLogoIcon className="mr-2 size-8 fill-current text-white" />
+                    )}
+                    {app?.name ?? name}
                 </Link>
             </div>
             <div className="w-full lg:p-8">
@@ -28,7 +36,15 @@ export default function AuthSplitLayout({
                         href={home()}
                         className="relative z-20 flex items-center justify-center lg:hidden"
                     >
-                        <AppLogoIcon className="h-10 fill-current text-black sm:h-12" />
+                        {app?.logo ? (
+                            <img
+                                src={app.logo}
+                                alt={app.name}
+                                className="h-10 object-contain sm:h-12"
+                            />
+                        ) : (
+                            <AppLogoIcon className="h-10 fill-current text-black sm:h-12" />
+                        )}
                     </Link>
                     <div className="flex flex-col items-start gap-2 text-left sm:items-center sm:text-center">
                         <h1 className="text-xl font-medium">{title}</h1>

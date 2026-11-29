@@ -59,6 +59,18 @@ docker compose up -d --scale queue=3
 The Laravel health endpoint is available at `/up` and can be used by an
 external load balancer or uptime monitor.
 
+## First-run installer
+
+After the stack is healthy, open <http://localhost:8080/install> and complete
+the wizard. The database and service fields are prefilled from the Compose
+environment; accept them, create the administrator, and finish. The installer
+writes `storage/app/installed.lock` and sets `APP_INSTALLED=true`, which
+redirects `/install` to the home page on later requests.
+
+The database connection is read-only after installation. See
+[docs/installer.md](installer.md) for the full flow, the recommendations shown
+by the database step, and the deliberate reinstall procedure.
+
 ## Environment variables
 
 `docker-compose.yml` sets production-safe defaults and reads secrets from `.env`.
@@ -69,6 +81,8 @@ The most important values:
 | `APP_KEY`          | —                       | Required. Generate with `php artisan key:generate`.               |
 | `APP_ENV`          | `production`            | Set by Compose.                                                   |
 | `APP_DEBUG`        | `false`                 | Set by Compose. Never enable in production.                       |
+| `APP_INSTALLED`    | `false`                 | Set to `true` by the installer. Leave unset until then.           |
+| `APP_TIMEZONE`     | `UTC`                   | PHP timezone identifier used by the application.                  |
 | `DOCKER_APP_URL`   | `http://localhost:8080` | Public URL, for example `https://seed.example.com`.               |
 | `APP_PORT`         | `8080`                  | Host port mapped to nginx. Set `DOCKER_APP_URL` when changing it. |
 | `DB_DATABASE`      | `seed`                  | MySQL database name.                                              |
@@ -98,6 +112,20 @@ containers after deploying new code:
 ```bash
 docker compose up -d --build
 ```
+
+## Scheduler
+
+The Compose stack runs a dedicated `scheduler` service, so no host cron entry is
+needed for Docker deployments. On a traditional server, install the Laravel
+scheduler entry once:
+
+```bash
+php artisan app:cron --install
+```
+
+`php artisan app:cron` prints the exact line, and `--remove` deletes it again.
+The entry is marked with `# seed-scheduler`, so installing it repeatedly does not
+create duplicates.
 
 ## CI/CD
 
@@ -134,6 +162,8 @@ docker pull ghcr.io/<owner>/<repository>-web:1.0.0
 
 - [ ] `APP_KEY` is set and backed up.
 - [ ] `APP_ENV=production` and `APP_DEBUG=false`.
+- [ ] The installer has been completed and `storage/app/installed.lock` exists.
+- [ ] The database connection has been verified and will not be changed in place.
 - [ ] `DOCKER_APP_URL` points at the public HTTPS URL.
 - [ ] Database and Redis passwords are unique and stored as secrets.
 - [ ] A reverse proxy or load balancer terminates TLS in front of `web`.

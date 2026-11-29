@@ -30,6 +30,43 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Application Installed
+    |--------------------------------------------------------------------------
+    |
+    | This flag is written by the installer. While it is false the application
+    | redirects every web request to the installation wizard. The installer
+    | also writes a lock file, so both checks must be cleared to reinstall.
+    |
+    */
+
+    'installed' => (bool) env('APP_INSTALLED', false),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Installation Lock Path
+    |--------------------------------------------------------------------------
+    |
+    | The lock file written once the installer has completed. Override this in
+    | tests or in deployments that keep mutable files outside the app root.
+    |
+    */
+
+    'installation_lock_path' => env('APP_INSTALL_LOCK_PATH'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Environment File
+    |--------------------------------------------------------------------------
+    |
+    | The installer writes the environment file at this path. Override it in
+    | tests so the installer never touches the real .env file.
+    |
+    */
+
+    'environment_file' => env('APP_ENV_FILE'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Debug Mode
     |--------------------------------------------------------------------------
     |
@@ -65,7 +102,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'UTC'),
 
     /*
     |--------------------------------------------------------------------------

@@ -17,6 +17,16 @@ if [ "$(id -u)" = "0" ]; then
     chown -R www-data:www-data bootstrap/cache storage
 fi
 
+# The browser installer writes the database and service settings to .env on
+# first run, so make sure the file exists and is writable by PHP-FPM.
+if [ ! -f .env ]; then
+    touch .env
+fi
+
+if [ "$(id -u)" = "0" ]; then
+    chown www-data:www-data .env
+fi
+
 run_as_www() {
     if [ "$(id -u)" = "0" ]; then
         gosu www-data "$@"
