@@ -1,0 +1,7 @@
+#!/bin/sh
+
+set -eu
+
+composer lint:check
+composer types:check
+php artisan test --compact

@@ -1,0 +1,11 @@
+#!/bin/sh
+
+set -eu
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.php$' || true)
+
+if [ -z "$staged" ]; then
+    exit 0
+fi
+
+printf '%s\n' "$staged" | xargs vendor/bin/pint --test
